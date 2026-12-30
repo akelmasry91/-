@@ -12,9 +12,13 @@ import 'verify.dart';
 import 'voices.dart';
 
 const followUpId = 2, testId = 3;
-const night = Color(0xFF0B2B2A),
-    card = Color(0xFF12403D),
-    gold = Color(0xFFD9B45B);
+// لوحة ألوان منسقة ومريحة بصريًا: أخضر ليلي هادئ + ذهبي دافئ + نص عاجي
+const night = Color(0xFF0A2422),
+    card = Color(0xFF123B37),
+    cardSoft = Color(0xFF17463F),
+    gold = Color(0xFFD9B45B),
+    ivory = Color(0xFFF4EFE3),
+    muted = Color(0xFFB9C8BE);
 const names = ['الفجر', 'الظهر', 'العصر', 'المغرب', 'العشاء'];
 final nav = GlobalKey<NavigatorState>();
 bool verifying = false;
@@ -121,13 +125,75 @@ Future<void> main() async {
       navigatorKey: nav,
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
+        useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(
           seedColor: gold,
           brightness: Brightness.dark,
           primary: gold,
+          onPrimary: night,
           surface: night,
+          onSurface: ivory,
         ),
         scaffoldBackgroundColor: night,
+        // خطوط منسقة وواضحة: مقاسات متدرجة وارتفاع سطر مريح للعربي
+        textTheme: const TextTheme(
+          displaySmall: TextStyle(
+            fontSize: 36,
+            fontWeight: FontWeight.bold,
+            height: 1.25,
+            color: ivory,
+          ),
+          titleLarge: TextStyle(
+            fontSize: 21,
+            fontWeight: FontWeight.w600,
+            height: 1.35,
+            color: ivory,
+          ),
+          bodyLarge: TextStyle(fontSize: 17, height: 1.55, color: ivory),
+          bodyMedium: TextStyle(fontSize: 15, height: 1.55, color: muted),
+          labelLarge: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            height: 1.3,
+          ),
+        ),
+        cardTheme: CardThemeData(
+          color: card,
+          elevation: 0,
+          margin: const EdgeInsets.symmetric(vertical: 5),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+            side: BorderSide(color: gold.withValues(alpha: 0.14)),
+          ),
+        ),
+        filledButtonTheme: FilledButtonThemeData(
+          style: FilledButton.styleFrom(
+            backgroundColor: gold,
+            foregroundColor: night,
+            minimumSize: const Size.fromHeight(52),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+          ),
+        ),
+        outlinedButtonTheme: OutlinedButtonThemeData(
+          style: OutlinedButton.styleFrom(
+            foregroundColor: ivory,
+            side: BorderSide(color: gold.withValues(alpha: 0.45)),
+            minimumSize: const Size.fromHeight(52),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+          ),
+        ),
+        switchTheme: SwitchThemeData(
+          thumbColor: WidgetStateProperty.resolveWith(
+            (s) => s.contains(WidgetState.selected) ? night : muted,
+          ),
+          trackColor: WidgetStateProperty.resolveWith(
+            (s) => s.contains(WidgetState.selected) ? gold : cardSoft,
+          ),
+        ),
       ),
       builder: (_, child) =>
           Directionality(textDirection: TextDirection.rtl, child: child!),
@@ -244,17 +310,20 @@ class _HomeState extends State<Home> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.mosque, size: 56, color: gold),
-                      const Text(
+                      const Icon(Icons.mosque, size: 54, color: gold),
+                      const SizedBox(height: 10),
+                      Text(
                         'منبه الفجر',
-                        style: TextStyle(
-                          fontSize: 34,
-                          fontWeight: FontWeight.bold,
-                        ),
+                        style: Theme.of(context).textTheme.displaySmall,
                       ),
+                      const SizedBox(height: 6),
                       Text(
                         'أيام الالتزام: $streak',
-                        style: const TextStyle(color: gold),
+                        style: const TextStyle(
+                          color: gold,
+                          fontSize: 16,
+                          height: 1.4,
+                        ),
                       ),
                     ],
                   ),
@@ -263,32 +332,72 @@ class _HomeState extends State<Home> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(18, 20, 18, 28),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (message.isNotEmpty)
-                  Text(message, textAlign: TextAlign.center),
+                if (message.isNotEmpty) ...[
+                  Text(
+                    message,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 if (times != null)
                   for (var i = 0; i < 5; i++)
                     Card(
-                      color: card,
+                      color: i == 0 ? cardSoft : card,
                       child: ListTile(
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 6,
+                        ),
+                        leading: Icon(
+                          i == 0
+                              ? Icons.nightlight_round
+                              : Icons.access_time_rounded,
+                          color: gold,
+                          size: 24,
+                        ),
                         title: Text(
                           names[i],
-                          style: const TextStyle(fontSize: 20),
+                          style: Theme.of(context).textTheme.titleLarge,
                         ),
                         trailing: Text(
                           clock(times![i]),
-                          style: const TextStyle(fontSize: 20, color: gold),
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w600,
+                            color: gold,
+                          ),
                         ),
                       ),
                     ),
-                Text(sleepHint),
-                SwitchListTile(
-                  title: const Text('نايم بره البيت'),
-                  value: away,
-                  onChanged: setAway,
+                if (sleepHint.isNotEmpty) ...[
+                  const SizedBox(height: 14),
+                  Text(
+                    sleepHint,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                ],
+                const SizedBox(height: 18),
+                Card(
+                  child: SwitchListTile(
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 4,
+                    ),
+                    title: Text(
+                      'نايم بره البيت',
+                      style: Theme.of(context).textTheme.bodyLarge,
+                    ),
+                    value: away,
+                    onChanged: setAway,
+                  ),
                 ),
+                const SizedBox(height: 14),
                 OutlinedButton(
                   onPressed: () async {
                     await nav.currentState?.push(
@@ -298,6 +407,7 @@ class _HomeState extends State<Home> {
                   },
                   child: const Text('أصوات المؤذنين'),
                 ),
+                const SizedBox(height: 12),
                 OutlinedButton(
                   onPressed: () => register('homeCode'),
                   child: const Text('سجّل باركود جنب الحوض'),
