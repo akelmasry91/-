@@ -10,7 +10,7 @@ if [ -n "$ANDROID_HOME" ] && [ -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkman
   yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37" >/dev/null || true
 fi
 set +e
-flutter build apk --debug > /tmp/build.log 2>&1
+flutter build apk --release > /tmp/build.log 2>&1
 code=$?
 set -e
 if [ $code -ne 0 ]; then
@@ -18,7 +18,7 @@ if [ $code -ne 0 ]; then
   grep -A4 "What went wrong" /tmp/build.log | head -20 | while IFS= read -r line; do echo "::error::$line"; done
   exit $code
 fi
-cp build/app/outputs/flutter-apk/app-debug.apk fajr-alarm.apk
+cp build/app/outputs/flutter-apk/app-release.apk fajr-alarm.apk
 python3 - <<'PY'
 import os, re, datetime
 p = 'docs/index.html'
