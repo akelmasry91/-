@@ -6,6 +6,13 @@ find . -name '*.b64' -print0 | while IFS= read -r -d '' f; do base64 -d "$f" > "
 flutter pub get
 flutter analyze
 flutter test
+# permission_handler_android 14.x needs compileSdk 37; make sure the
+# android-37 platform exists on the runner before building.
+if [ -n "$ANDROID_HOME" ] && [ -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
+  yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37" >/dev/null || true
+elif command -v sdkmanager >/dev/null 2>&1; then
+  yes | sdkmanager "platforms;android-37" >/dev/null || true
+fi
 flutter build apk --release
 cp build/app/outputs/flutter-apk/app-release.apk fajr-alarm.apk
 # تحديث صفحة الهبوط مع كل نسخة: رقم البناء وتاريخه

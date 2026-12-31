@@ -10,7 +10,10 @@ plugins {
 
 android {
     namespace = "com.fajr.fajr_alarm"
-    compileSdk = flutter.compileSdkVersion
+    // permission_handler_android 14.x requires compileSdk 37 (its CHANGELOG:
+    // "set the compileSdkVersion in app/build.gradle to 37"); Flutter 3.35.7
+    // defaults to 36, which fails checkReleaseAarMetadata in CI.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
