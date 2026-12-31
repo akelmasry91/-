@@ -15,7 +15,7 @@ code=$?
 set -e
 if [ $code -ne 0 ]; then
   echo "::error::BUILD FAILED tail follows"
-  tail -60 /tmp/build.log | while IFS= read -r line; do echo "::error::$line"; done
+  grep -E "FAILURE|What went wrong|error:|Exception|requires|Could not|Execution failed|> Task" /tmp/build.log | head -40 | while IFS= read -r line; do echo "::error::$line"; done
   exit $code
 fi
 cp build/app/outputs/flutter-apk/app-release.apk fajr-alarm.apk
